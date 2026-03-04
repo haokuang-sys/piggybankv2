@@ -1,0 +1,550 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>FF Diamond Bank V5 (Manual Claim)</title>  
+    <style>  
+        /* --- 基础设置 --- */  
+        :root {  
+            --ff-gold: #FFD700;  
+            --ff-blue: #00CCFF;  
+            --ff-dark: #2c3e50;  
+            --pig-pink: #FFC0CB;  
+            --pig-dark: #FF69B4;  
+        }  
+        body {  
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;  
+            background-color: #121212;  
+            margin: 0;  
+            padding: 0;  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            height: 100vh;  
+            color: #333;  
+        }  
+  
+        /* --- 主容器 --- */  
+        .app-container {  
+            width: 850px;  
+            height: 520px; /* 稍微加高一点放按钮 */  
+            background-color: #fff;  
+            border-radius: 16px;  
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);  
+            display: flex;  
+            flex-direction: column;  
+            overflow: hidden;  
+            position: relative;  
+        }  
+  
+        /* --- Header --- */  
+        .header-bar {  
+            height: 60px;  
+            background: #fff;  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            padding: 0 25px;  
+            border-bottom: 1px solid #eee;  
+        }  
+        .header-title {  
+            font-size: 1.4rem;  
+            font-weight: 800;  
+            color: var(--ff-dark);  
+            font-style: italic;  
+            letter-spacing: 1px;  
+        }  
+        .header-info {  
+            font-size: 0.85rem;  
+            color: #7f8c8d;  
+            text-align: right;  
+            line-height: 1.3;  
+        }  
+  
+        /* --- Top Banner --- */  
+        .topup-banner {  
+            background: linear-gradient(90deg, #2c3e50, #34495e);  
+            color: white;  
+            padding: 10px 25px;  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            font-size: 0.9rem;  
+            font-weight: bold;  
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);  
+            z-index: 10;  
+            transition: background 0.5s;  
+        }  
+        .topup-banner.unlocked {  
+            background: linear-gradient(90deg, #27ae60, #2ecc71);  
+        }  
+        .topup-link {   
+            color: var(--ff-gold);   
+            text-decoration: none;   
+            cursor: pointer;   
+            border: 1px solid var(--ff-gold);  
+            padding: 4px 12px;  
+            border-radius: 20px;  
+            transition: all 0.2s;  
+        }  
+        .topup-link:hover { background: var(--ff-gold); color: #000; }  
+  
+        /* --- Main Content --- */  
+        .main-content {  
+            display: flex;  
+            flex: 1;  
+            height: 100%;  
+        }  
+  
+        /* Left: Task List */  
+        .task-section {  
+            flex: 1.3;  
+            padding: 20px;  
+            overflow-y: auto;  
+            background: #f8f9fa;  
+        }  
+          
+        .task-item {  
+            background: white;  
+            border-radius: 10px;  
+            padding: 12px 18px;  
+            margin-bottom: 12px;  
+            display: flex;  
+            justify-content: space-between;  
+            align-items: center;  
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);  
+            border-left: 4px solid transparent;  
+            transition: transform 0.2s;  
+        }  
+        .task-item:hover { transform: translateY(-2px); }  
+        /* 状态样式 */  
+        .task-item.pending { border-left-color: #ddd; }  
+        .task-item.completed { border-left-color: var(--ff-gold); background: #fffdf0; }   
+        .task-item.claimed { border-left-color: #2ecc71; opacity: 0.6; background: #f0fdf4; }  
+  
+        .task-info h4 { margin: 0; font-size: 0.95rem; color: #2c3e50; }  
+        .task-info span { font-size: 0.75rem; color: #95a5a6; }  
+  
+        .reward-badge {  
+            display: inline-flex;  
+            align-items: center;  
+            background: rgba(0,204,255,0.1);  
+            color: #0099CC;  
+            padding: 4px 8px;  
+            border-radius: 6px;  
+            font-weight: bold;  
+            font-size: 0.85rem;  
+            margin-right: 10px;  
+        }  
+  
+        .btn {  
+            border: none; padding: 6px 14px; border-radius: 6px;  
+            font-weight: bold; cursor: pointer; font-size: 0.8rem;  
+            transition: all 0.2s;  
+        }  
+        .btn-go { background: #e0e0e0; color: #555; }  
+        .btn-done { background: transparent; color: #2ecc71; cursor: default; }  
+  
+        /* Right: Piggy Bank Section */  
+        .bank-section {  
+            flex: 1;  
+            background: radial-gradient(circle at center, #ffffff, #f0f2f5);  
+            display: flex;  
+            flex-direction: column;  
+            justify-content: center;  
+            align-items: center;  
+            border-left: 1px solid #eee;  
+            position: relative;  
+        }  
+  
+        /* CSS Art Piggy Bank (Keep V4 Design) */  
+        .piggy-wrapper {  
+            position: relative;  
+            width: 160px; /* S slightly smaller to fit button */  
+            height: 140px;  
+            margin-bottom: 20px;  
+            margin-top: 10px;  
+        }  
+  
+        .pig-body {  
+            width: 140px; height: 120px;  
+            background: radial-gradient(circle at 30% 30%, #ffdee5, #ffb7c5);  
+            border-radius: 50%;  
+            position: absolute; bottom: 0; left: 10px;  
+            border: 3px solid #ff9eb5;  
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.1);  
+            z-index: 2;  
+        }  
+        .pig-nose {  
+            width: 36px; height: 26px; background: #ff9eb5; border-radius: 50%;  
+            position: absolute; top: 45px; left: -12px; border: 2px solid #ff8da8;  
+            display: flex; justify-content: space-evenly; align-items: center;  
+        }  
+        .nostril { width: 5px; height: 8px; background: #d66ba0; border-radius: 50%; }  
+        .pig-eye {  
+            width: 10px; height: 10px; background: #333; border-radius: 50%;  
+            position: absolute; top: 35px; left: 25px; animation: blink 4s infinite;  
+        }  
+        .pig-ear {  
+            width: 25px; height: 35px; background: #ffb7c5; position: absolute; top: -5px;  
+            border: 3px solid #ff9eb5; border-radius: 50% 50% 0 0; transform-origin: bottom center;  
+        }  
+        .ear-l { left: 25px; transform: rotate(-20deg); }  
+        .ear-r { right: 35px; transform: rotate(20deg); z-index: 1; }  
+        .coin-slot {  
+            width: 40px; height: 5px; background: #d66ba0;  
+            position: absolute; top: 12px; left: 50%; transform: translateX(-50%); border-radius: 3px;  
+        }  
+        .pig-tail {  
+            width: 15px; height: 15px; border: 3px solid #ff9eb5;  
+            border-left-color: transparent; border-bottom-color: transparent; border-radius: 50%;  
+            position: absolute; right: -8px; bottom: 35px; transform: rotate(45deg);  
+        }  
+  
+        /* Chains */  
+        .chain-container {  
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;  
+            z-index: 10; display: flex; justify-content: center; align-items: center;  
+            pointer-events: none; transition: opacity 0.5s;  
+        }  
+        .chain-lock { font-size: 2.5rem; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }  
+  
+        /* Bank Info Card */  
+        .bank-info {  
+            text-align: center;  
+            width: 85%;  
+            background: white;  
+            padding: 15px;  
+            border-radius: 12px;  
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);  
+            border: 1px solid #eee;  
+        }  
+        .bank-label { font-size: 0.75rem; color: #aaa; letter-spacing: 1px; text-transform: uppercase; }  
+        .bank-num { font-size: 2.2rem; font-weight: 800; color: var(--ff-dark); margin: 5px 0; }  
+        .bank-num span { font-size: 1rem; color: #ccc; font-weight: normal; }  
+          
+        .progress-track {  
+            height: 10px; background: #f0f0f0; border-radius: 6px; overflow: hidden; margin-top: 5px; margin-bottom: 15px;  
+        }  
+        .progress-fill {  
+            height: 100%; width: 0%;  
+            background: linear-gradient(90deg, #00CCFF, #0088CC);  
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);  
+        }  
+  
+        /* --- V5 Main Action Button --- */  
+        .main-action-btn {  
+            width: 100%;  
+            padding: 12px;  
+            border: none;  
+            border-radius: 8px;  
+            font-size: 1rem;  
+            font-weight: 800;  
+            text-transform: uppercase;  
+            cursor: pointer;  
+            transition: all 0.2s;  
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);  
+            position: relative;  
+            overflow: hidden;  
+        }  
+        .main-action-btn:active { transform: translateY(2px); box-shadow: none; }  
+          
+        /* 按钮状态：去完成任务 */  
+        .btn-state-empty { background: #e0e0e0; color: #888; cursor: default; box-shadow: none;}  
+        /* 按钮状态：去充值 */  
+        .btn-state-topup { background: linear-gradient(to bottom, #34495e, #2c3e50); color: white; }  
+        /* 按钮状态：领取 (High Value) */  
+        .btn-state-claim {   
+            background: linear-gradient(to bottom, #FFD700, #ffaa00);   
+            color: #000;   
+            animation: pulse 2s infinite;  
+        }  
+  
+        /* Animations */  
+        @keyframes blink { 0%, 96%, 100% { height: 10px; } 98% { height: 2px; top: 40px; } }  
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); } }  
+        @keyframes shake { 0% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }  
+        .shaking { animation: shake 0.3s ease-in-out; }  
+  
+        /* Modal */  
+        .modal {  
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;  
+            background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 100;  
+        }  
+        .modal-box {  
+            background: white; padding: 30px; border-radius: 12px; text-align: center; width: 320px;  
+            border-top: 5px solid var(--ff-gold);  
+        }  
+  
+        /* Dev Tools */  
+        .dev-tools {  
+            position: absolute; bottom: 0; left: 0; width: 100%;  
+            background: #222; padding: 6px; text-align: center;  
+        }  
+        .dev-btn { background: #444; color: #ddd; border: 1px solid #666; padding: 3px 8px; font-size: 0.75rem; cursor: pointer; margin: 0 5px; }  
+  
+    </style>  
+</head>  
+<body>  
+  
+<div class="app-container">  
+    <div class="header-bar">  
+        <div class="header-title">DIAMOND PIGGY BANK</div>  
+        <div class="header-info">  
+            UID: 88888888<br>  
+            Server: CN-SH  
+        </div>  
+    </div>  
+  
+    <!-- Top Banner -->  
+    <div class="topup-banner" id="banner-area">  
+        <span id="banner-text">🔒 TOP UP ANY AMOUNT TO UNLOCK BANK</span>  
+        <a class="topup-link" id="banner-link" onclick="handleMainAction()">TOP UP >></a>  
+    </div>  
+  
+    <div class="main-content">  
+        <!-- Left: Task List -->  
+        <div class="task-section" id="task-list">  
+            <!-- Rendered via JS -->  
+        </div>  
+  
+        <!-- Right: Piggy Bank -->  
+        <div class="bank-section">  
+            <div class="piggy-wrapper">  
+                <div class="pig-ear ear-l"></div>  
+                <div class="pig-ear ear-r"></div>  
+                <div class="pig-body" id="pig-body">  
+                    <div class="pig-nose"><div class="nostril"></div><div class="nostril"></div></div>  
+                    <div class="pig-eye"></div>  
+                    <div class="coin-slot"></div>  
+                    <div class="pig-tail"></div>  
+                </div>  
+                <!-- Lock Overlay -->  
+                <div class="chain-container" id="lock-overlay">  
+                    <div class="chain-lock">🔒</div>  
+                </div>  
+            </div>  
+  
+            <div class="bank-info">  
+                <div class="bank-label">Current Bank Value</div>  
+                <div class="bank-num" id="bank-val">0 <span>/ 250</span></div>  
+                <div class="progress-track">  
+                    <div class="progress-fill" id="bank-progress"></div>  
+                </div>  
+                  
+                <!-- NEW MAIN ACTION BUTTON -->  
+                <button class="main-action-btn btn-state-empty" id="btn-main-action" onclick="handleMainAction()">  
+                    Complete Tasks  
+                </button>  
+            </div>  
+        </div>  
+    </div>  
+  
+    <div class="dev-tools">  
+        <button class="dev-btn" onclick="cheatTask(0)">Task 1 Done</button>  
+        <button class="dev-btn" onclick="cheatTask(1)">Task 2 Done</button>  
+        <button class="dev-btn" onclick="cheatTask(2)">Task 3 Done</button>  
+        <button class="dev-btn" onclick="resetAll()">Reset</button>  
+    </div>  
+</div>  
+  
+<div class="modal" id="modal">  
+    <div class="modal-box" id="modal-content"></div>  
+</div>  
+  
+<script>  
+    // --- Config ---  
+    const MAX_CAP = 250; // UPDATED to 250  
+    const TASK_REWARD = 50;  
+  
+    // --- State ---  
+    let state = {  
+        isUnlocked: false,  
+        claimedAmount: 0, // How much has been moved from Bank -> Inventory  
+        tasks: [  
+            { id: 0, title: "Daily Login", progress: 0, goal: 1, status: 'pending' },  
+            { id: 1, title: "Play 30 Minutes", progress: 10, goal: 30, status: 'pending' },  
+            { id: 2, title: "Play 3 Matches", progress: 0, goal: 3, status: 'pending' },  
+            { id: 3, title: "Kill 5 Enemies", progress: 2, goal: 5, status: 'pending' },  
+            { id: 4, title: "Win 1 Match", progress: 0, goal: 1, status: 'pending' }  
+        ]  
+    };  
+  
+    // --- DOM Elements ---  
+    const elTaskList = document.getElementById('task-list');  
+    const elBankVal = document.getElementById('bank-val');  
+    const elBankProgress = document.getElementById('bank-progress');  
+    const elBtnMain = document.getElementById('btn-main-action');  
+    const elBanner = document.getElementById('banner-area');  
+    const elBannerText = document.getElementById('banner-text');  
+    const elBannerLink = document.getElementById('banner-link');  
+    const elLockOverlay = document.getElementById('lock-overlay');  
+    const elPigBody = document.getElementById('pig-body');  
+    const elModal = document.getElementById('modal');  
+    const elModalContent = document.getElementById('modal-content');  
+  
+    function init() { render(); }  
+  
+    function render() {  
+        // 1. Render Task List  
+        elTaskList.innerHTML = '';  
+        state.tasks.forEach(task => {  
+            const isFinished = task.progress >= task.goal;  
+            const div = document.createElement('div');  
+              
+            // Logic: Even if claimed, we show it as "Claimed" in list  
+            // Logic: If finished but not claimed, show "In Bank"  
+            let statusClass = 'pending';  
+            let btnText = 'GO';  
+            let btnClass = 'btn-go';  
+            let btnAction = `onclick="doTask(${task.id})"`;  
+  
+            if (isFinished) {  
+                statusClass = 'completed';  
+                btnText = 'In Bank';  
+                btnClass = 'btn-done';  
+                btnAction = ''; // No action on list item  
+            }  
+  
+            div.className = `task-item ${statusClass}`;  
+            div.innerHTML = `  
+                <div class="task-info">  
+                    <h4>${task.title}</h4>  
+                    <span>Progress: ${task.progress}/${task.goal}</span>  
+                </div>  
+                <div style="display:flex; align-items:center;">  
+                    <div class="reward-badge">💎 ${TASK_REWARD}</div>  
+                    <button class="btn ${btnClass}" ${btnAction}>${btnText}</button>  
+                </div>  
+            `;  
+            elTaskList.appendChild(div);  
+        });  
+  
+        // 2. Calculate Bank Logic  
+        // totalEarned = Sum of all finished tasks * 50  
+        // currentHolding (In Pig) = totalEarned - state.claimedAmount  
+        let totalEarned = 0;  
+        state.tasks.forEach(t => {  
+            if (t.progress >= t.goal) totalEarned += TASK_REWARD;  
+        });  
+          
+        const currentHolding = totalEarned - state.claimedAmount;  
+        const displayVal = Math.min(currentHolding, MAX_CAP); // Use visual cap just in case  
+  
+        // Animation: Shake if value increased (simple check)  
+        const prevVal = parseInt(elBankVal.innerText.split(' ')[0]) || 0;  
+        if (displayVal > prevVal) {  
+            elPigBody.classList.remove('shaking');  
+            void elPigBody.offsetWidth;  
+            elPigBody.classList.add('shaking');  
+        }  
+  
+        elBankVal.innerHTML = `${displayVal} <span>/ ${MAX_CAP}</span>`;  
+        const pct = (displayVal / MAX_CAP) * 100;  
+        elBankProgress.style.width = `${pct}%`;  
+  
+        // 3. Update Unlock/Lock Visuals & Main Button  
+        if (state.isUnlocked) {  
+            // UNLOCKED STATE  
+            elBanner.classList.add('unlocked');  
+            elBannerText.innerText = "✅ BANK UNLOCKED";  
+            elBannerLink.style.display = 'none';  
+            elLockOverlay.style.opacity = '0';  
+  
+            if (currentHolding > 0) {  
+                // Have money to claim  
+                setMainBtn(`CLAIM ${displayVal} DIAMONDS`, 'btn-state-claim', false);  
+            } else {  
+                // Bank empty  
+                setMainBtn('Complete Tasks', 'btn-state-empty', true); // Disabled-ish  
+            }  
+  
+        } else {  
+            // LOCKED STATE  
+            elBanner.classList.remove('unlocked');  
+            elBannerText.innerText = "🔒 TOP UP TO UNLOCK BANK";  
+            elBannerLink.style.display = 'inline';  
+            elLockOverlay.style.opacity = '1';  
+  
+            if (currentHolding > 0) {  
+                // Have money but locked  
+                setMainBtn('TOP UP TO UNLOCK', 'btn-state-topup', false);  
+            } else {  
+                // Empty and locked  
+                setMainBtn('Complete Tasks', 'btn-state-empty', true);  
+            }  
+        }  
+    }  
+  
+    function setMainBtn(text, className, disabled) {  
+        elBtnMain.className = `main-action-btn ${className}`;  
+        elBtnMain.innerText = text;  
+        // Logic handled in handleMainAction, visuals here  
+    }  
+  
+    // --- Interactions ---  
+  
+    function handleMainAction() {  
+        // Recalculate context  
+        let totalEarned = 0;  
+        state.tasks.forEach(t => { if (t.progress >= t.goal) totalEarned += TASK_REWARD; });  
+        const currentHolding = totalEarned - state.claimedAmount;  
+  
+        // Case 1: Empty Bank -> Do nothing (or scroll to list)  
+        if (currentHolding <= 0) {  
+            return;   
+        }  
+  
+        // Case 2: Locked -> Top Up Flow  
+        if (!state.isUnlocked) {  
+            showModal(`  
+                <div style="font-size:3rem; margin-bottom:10px;">💳</div>  
+                <h3>Top Up Center</h3>  
+                <p>Simulating Payment...</p>  
+            `);  
+            setTimeout(() => {  
+                state.isUnlocked = true; // Unlock!  
+                closeModal();  
+                render(); // Re-render will switch button to "CLAIM"  
+            }, 1000);  
+            return;  
+        }  
+  
+        // Case 3: Unlocked & Has Money -> Claim Flow  
+        if (state.isUnlocked && currentHolding > 0) {  
+            const amountToClaim = currentHolding;  
+            state.claimedAmount += amountToClaim; // Move money out of bank  
+              
+            showModal(`  
+                <h1 style="font-size:3rem; margin:5px;">💎</h1>  
+                <h2 style="color:#FFD700">+${amountToClaim} CLAIMED!</h2>  
+                <p>Diamonds sent to your inventory.</p>  
+                <button class="btn btn-done" style="border:1px solid #ddd; color:#333;" onclick="closeModal()">Awesome</button>  
+            `);  
+            render(); // Re-render will empty the pig  
+            return;  
+        }  
+    }  
+  
+    function doTask(id) {  
+        const task = state.tasks.find(t => t.id === id);  
+        task.progress = task.goal;  
+        render();  
+    }  
+  
+    // --- Dev ---  
+    function cheatTask(id) { doTask(id); }  
+    function resetAll() {  
+        state.isUnlocked = false;  
+        state.claimedAmount = 0;  
+        state.tasks.forEach(t => { t.progress = 0; });  
+        render();  
+    }  
+    function showModal(html) { elModalContent.innerHTML = html; elModal.style.display = 'flex'; }  
+    function closeModal() { elModal.style.display = 'none'; }  
+  
+    init();  
+</script>  
+</body>  
+</html>
